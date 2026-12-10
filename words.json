@@ -1,0 +1,98 @@
+[
+  {
+    "w": "bakery",
+    "ipa": "bấy-cơ-ri",
+    "pos": "danh từ",
+    "vi": "tiệm bánh",
+    "lv": "A1",
+    "ex": "I buy bread from the *bakery*."
+  },
+  {
+    "w": "umbrella",
+    "ipa": "âm-bre-lơ",
+    "pos": "danh từ",
+    "vi": "cái ô, cái dù",
+    "lv": "A1",
+    "ex": "Take an *umbrella*, it might rain."
+  },
+  {
+    "w": "neighbour",
+    "ipa": "nây-bơ",
+    "pos": "danh từ",
+    "vi": "hàng xóm",
+    "lv": "A1",
+    "ex": "My *neighbour* has a small dog."
+  },
+  {
+    "w": "borrow",
+    "ipa": "bo-râu",
+    "pos": "động từ",
+    "vi": "mượn",
+    "lv": "A2",
+    "ex": "Can I *borrow* your pen?"
+  },
+  {
+    "w": "crowded",
+    "ipa": "krao-địt",
+    "pos": "tính từ",
+    "vi": "đông đúc",
+    "lv": "A2",
+    "ex": "The market is *crowded* on Sundays."
+  },
+  {
+    "w": "recipe",
+    "ipa": "re-xơ-pi",
+    "pos": "danh từ",
+    "vi": "công thức nấu ăn",
+    "lv": "A2",
+    "ex": "This *recipe* needs two eggs."
+  },
+  {
+    "w": "delay",
+    "ipa": "đi-lây",
+    "pos": "danh từ",
+    "vi": "sự chậm trễ",
+    "lv": "B1",
+    "ex": "There was a long *delay* at the airport."
+  },
+  {
+    "w": "afford",
+    "ipa": "ơ-pho",
+    "pos": "động từ",
+    "vi": "đủ khả năng (chi trả)",
+    "lv": "B1",
+    "ex": "I can't *afford* a new phone yet."
+  },
+  {
+    "w": "habit",
+    "ipa": "ha-bít",
+    "pos": "danh từ",
+    "vi": "thói quen",
+    "lv": "B1",
+    "ex": "Reading before bed is a good *habit*."
+  },
+  {
+    "w": "convenient",
+    "ipa": "cơn-vi-ni-ần",
+    "pos": "tính từ",
+    "vi": "tiện lợi",
+    "lv": "B1",
+    "ex": "The shop is very *convenient* for me."
+  },
+  {
+    "w": "reluctant",
+    "ipa": "ri-lắc-tần",
+    "pos": "tính từ",
+    "vi": "miễn cưỡng",
+    "lv": "B2",
+    "ex": "He was *reluctant* to leave the party."
+  },
+  {
+    "w": "cozy",
+    "ipa": "câu-zi",
+    "pos": "tính từ",
+    "vi": "ấm cúng",
+    "lv": "B2",
+    "ex": "We found a *cozy* café near the lake."
+  }
+]

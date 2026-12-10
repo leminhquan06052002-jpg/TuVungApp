@@ -7,13 +7,32 @@ struct VocabWord: Codable, Hashable {
     let vi: String   // nghĩa tiếng Việt
     let lv: String   // cấp độ A1–C2
     let ex: String   // câu ví dụ, bọc từ cần in đậm bằng *...*
+
+    init(w: String, ipa: String, pos: String, vi: String, lv: String, ex: String) {
+        self.w = w; self.ipa = ipa; self.pos = pos; self.vi = vi; self.lv = lv; self.ex = ex
+    }
+
+    // Cho phép file words.json thiếu vài trường (chỉ bắt buộc w và vi)
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        w = try c.decode(String.self, forKey: .w)
+        vi = try c.decode(String.self, forKey: .vi)
+        ipa = (try? c.decodeIfPresent(String.self, forKey: .ipa)) ?? ""
+        pos = (try? c.decodeIfPresent(String.self, forKey: .pos)) ?? ""
+        lv = (try? c.decodeIfPresent(String.self, forKey: .lv)) ?? ""
+        ex = (try? c.decodeIfPresent(String.self, forKey: .ex)) ?? ""
+    }
 }
 
 enum Vocab {
     /// Bao nhiêu phút đổi một từ
     static let intervalMinutes = 1
 
-    static let all: [VocabWord] = [
+    /// File danh sách từ trên GitHub. Sửa file này là app tự cập nhật.
+    static let remoteURL = URL(string: "https://raw.githubusercontent.com/leminhquan06052002-jpg/tuvungapp/main/words.json")!
+
+    /// Danh sách dự phòng khi chưa tải được file
+    static let builtIn: [VocabWord] = [
         VocabWord(w: "bakery", ipa: "bấy-cơ-ri", pos: "danh từ", vi: "tiệm bánh", lv: "A1", ex: "I buy bread from the *bakery*."),
         VocabWord(w: "umbrella", ipa: "âm-bre-lơ", pos: "danh từ", vi: "cái ô, cái dù", lv: "A1", ex: "Take an *umbrella*, it might rain."),
         VocabWord(w: "neighbour", ipa: "nây-bơ", pos: "danh từ", vi: "hàng xóm", lv: "A1", ex: "My *neighbour* has a small dog."),
@@ -28,6 +47,35 @@ enum Vocab {
         VocabWord(w: "cozy", ipa: "câu-zi", pos: "tính từ", vi: "ấm cúng", lv: "B2", ex: "We found a *cozy* café near the lake.")
     ]
 
+    private static var cacheURL: URL {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent("words.json")
+    }
+
+    private static func decode(_ data: Data) -> [VocabWord]? {
+        guard let words = try? JSONDecoder().decode([VocabWord].self, from: data), !words.isEmpty else { return nil }
+        return words
+    }
+
+    /// Danh sách đã lưu trên máy (hoặc danh sách dự phòng)
+    static func load() -> [VocabWord] {
+        if let data = try? Data(contentsOf: cacheURL), let words = decode(data) { return words }
+        return builtIn
+    }
+
+    /// Tải danh sách mới nhất từ GitHub, lưu lại; lỗi mạng thì dùng bản đã lưu
+    static func refresh() async -> [VocabWord] {
+        let req = URLRequest(url: remoteURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
+        if case let (data, resp)? = try? await URLSession.shared.data(for: req),
+           (resp as? HTTPURLResponse)?.statusCode == 200,
+           let words = decode(data) {
+            try? data.write(to: cacheURL, options: .atomic)
+            return words
+        }
+        return load()
+    }
+
     static func slot(for date: Date) -> Int {
         Int(date.timeIntervalSince1970) / (intervalMinutes * 60)
     }
@@ -35,12 +83,13 @@ enum Vocab {
     private static func gcd(_ a: Int, _ b: Int) -> Int { b == 0 ? a : gcd(b, a % b) }
 
     /// Xáo trộn cố định theo thời gian: hai widget cùng một phút luôn ra cùng một từ
-    static func word(for date: Date) -> VocabWord {
-        let n = all.count
+    static func word(for date: Date, in words: [VocabWord]) -> VocabWord {
+        if words.isEmpty { return builtIn[0] }
+        let n = words.count
         var a = 7919
         while gcd(a, n) != 1 { a += 2 }
         let idx = (slot(for: date) * a + 17) % n
-        return all[idx]
+        return words[idx]
     }
 
     /// Số vạch tiến độ sáng (1–5)

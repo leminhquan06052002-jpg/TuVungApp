@@ -6,27 +6,33 @@ struct VocabEntry: TimelineEntry {
     let word: VocabWord
     let filled: Int
 
-    init(date: Date) {
+    init(date: Date, words: [VocabWord]) {
         self.date = date
-        self.word = Vocab.word(for: date)
+        self.word = Vocab.word(for: date, in: words)
         self.filled = Vocab.filled(for: date)
     }
 }
 
 struct VocabProvider: TimelineProvider {
-    func placeholder(in context: Context) -> VocabEntry { VocabEntry(date: Date()) }
+    func placeholder(in context: Context) -> VocabEntry { VocabEntry(date: Date(), words: Vocab.load()) }
 
     func getSnapshot(in context: Context, completion: @escaping (VocabEntry) -> Void) {
-        completion(VocabEntry(date: Date()))
+        completion(VocabEntry(date: Date(), words: Vocab.load()))
     }
 
-    // Lên lịch sẵn 120 từ, mỗi từ hiện đúng `intervalMinutes` phút.
+    // Mỗi lần làm mới (khoảng 1 giờ/lần, hoặc khi bấm "Làm mới" trong app):
+    // tải danh sách từ mới nhất rồi lên lịch 60 từ, mỗi từ hiện `intervalMinutes` phút.
     // Cả hai widget dùng cùng lịch nên luôn đổi cùng một lúc.
     func getTimeline(in context: Context, completion: @escaping (Timeline<VocabEntry>) -> Void) {
-        let step = Double(Vocab.intervalMinutes * 60)
-        let start = Date(timeIntervalSince1970: floor(Date().timeIntervalSince1970 / step) * step)
-        let entries = (0..<120).map { VocabEntry(date: start.addingTimeInterval(Double($0) * step)) }
-        completion(Timeline(entries: entries, policy: .atEnd))
+        Task {
+            let words = await Vocab.refresh()
+            let step = Double(Vocab.intervalMinutes * 60)
+            let start = Date(timeIntervalSince1970: floor(Date().timeIntervalSince1970 / step) * step)
+            let entries = (0..<60).map {
+                VocabEntry(date: start.addingTimeInterval(Double($0) * step), words: words)
+            }
+            completion(Timeline(entries: entries, policy: .atEnd))
+        }
     }
 }
 
