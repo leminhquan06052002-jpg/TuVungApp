@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 struct VocabWord: Codable, Hashable {
     let w: String    // từ tiếng Anh
@@ -28,8 +29,8 @@ enum Vocab {
     /// Bao nhiêu phút đổi một từ
     static let intervalMinutes = 1
 
-    /// File danh sách từ trên GitHub. Sửa file này là app tự cập nhật.
-    static let remoteURL = URL(string: "https://raw.githubusercontent.com/leminhquan06052002-jpg/tuvungapp/main/words.json")!
+    /// Bộ từ đã mã hóa trên GitHub (bản gốc nằm trong repo riêng tư tuvungapp-words).
+    static let remoteURL = URL(string: "https://raw.githubusercontent.com/leminhquan06052002-jpg/tuvungapp/main/words.enc")!
 
     /// Danh sách dự phòng khi chưa tải được file
     static let builtIn: [VocabWord] = [
@@ -58,6 +59,13 @@ enum Vocab {
         return words
     }
 
+    /// Giải mã AES-256-GCM (khóa được chèn lúc build từ secret WORDS_KEY)
+    private static func decrypt(_ data: Data) -> Data? {
+        guard let keyData = Data(base64Encoded: Secret.wordsKey),
+              let box = try? AES.GCM.SealedBox(combined: data) else { return nil }
+        return try? AES.GCM.open(box, using: SymmetricKey(data: keyData))
+    }
+
     /// Danh sách đã lưu trên máy (hoặc danh sách dự phòng)
     static func load() -> [VocabWord] {
         if let data = try? Data(contentsOf: cacheURL), let words = decode(data) { return words }
@@ -69,8 +77,9 @@ enum Vocab {
         let req = URLRequest(url: remoteURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
         if case let (data, resp)? = try? await URLSession.shared.data(for: req),
            (resp as? HTTPURLResponse)?.statusCode == 200,
-           let words = decode(data) {
-            try? data.write(to: cacheURL, options: .atomic)
+           let plain = decrypt(data),
+           let words = decode(plain) {
+            try? plain.write(to: cacheURL, options: .atomic)
             return words
         }
         return load()

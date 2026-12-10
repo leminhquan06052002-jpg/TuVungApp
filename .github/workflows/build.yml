@@ -13,6 +13,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Chen khoa giai ma bo tu
+        env:
+          WORDS_KEY: ${{ secrets.WORDS_KEY }}
+        run: |
+          test -n "$WORDS_KEY" || { echo "Thieu secret WORDS_KEY"; exit 1; }
+          printf 'enum Secret { static let wordsKey = "%s" }\n' "$WORDS_KEY" > Shared/Secret.swift
+
       - name: Cai XcodeGen
         run: brew install xcodegen
 
