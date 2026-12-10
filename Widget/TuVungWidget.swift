@@ -93,24 +93,12 @@ struct ExampleView: View {
     let entry: VocabEntry
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(entry.word.w)
-                    .font(.system(size: 16, weight: .bold))
-                    .lineLimit(1)
-                Text(entry.word.vi)
-                    .font(.system(size: 12))
-                    .opacity(0.75)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            Text(Vocab.exampleText(entry.word.ex))
-                .font(.system(size: 14))
-                .lineLimit(2)
-                .minimumScaleFactor(0.75)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .containerBackground(for: .widget) { Color.clear }
+        Text(Vocab.exampleText(entry.word.ex.isEmpty ? entry.word.w : entry.word.ex))
+            .font(.system(size: 16))
+            .lineLimit(3)
+            .minimumScaleFactor(0.7)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .containerBackground(for: .widget) { Color.clear }
     }
 }
 
