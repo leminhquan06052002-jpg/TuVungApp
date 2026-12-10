@@ -36,8 +36,12 @@ jobs:
 
       - name: Dong goi IPA
         run: |
+          brew install ldid
           mkdir -p Payload
           cp -R build/TuVung.xcarchive/Products/Applications/TuVung.app Payload/
+          ldid -SWidget/TuVungWidget.entitlements Payload/TuVung.app/PlugIns/TuVungWidget.appex/TuVungWidget
+          ldid -SApp/TuVung.entitlements Payload/TuVung.app/TuVung
+          ldid -e Payload/TuVung.app/TuVung
           zip -qry TuVung.ipa Payload
 
       - uses: actions/upload-artifact@v4

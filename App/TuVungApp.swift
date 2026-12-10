@@ -30,6 +30,7 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     header
                     CurrentWordCard(word: current, interval: interval)
+                    intervalPicker
                     updateRow
                     Text("TẤT CẢ \(words.count) TỪ")
                         .font(.caption.weight(.semibold))
@@ -65,6 +66,33 @@ struct ContentView: View {
         .padding(.top, 12)
     }
 
+    private var intervalPicker: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Đổi từ sau", systemImage: "timer")
+                .font(.subheadline.weight(.semibold))
+            Picker("Đổi từ sau", selection: Binding(
+                get: { interval },
+                set: { newValue in
+                    interval = newValue
+                    SharedSettings.interval = newValue
+                    WidgetCenter.shared.reloadAllTimelines()
+                }
+            )) {
+                ForEach([1, 5, 10, 15, 30, 60], id: \.self) { m in
+                    Text(m == 60 ? "1 giờ" : "\(m)p").tag(m)
+                }
+            }
+            .pickerStyle(.segmented)
+            if !SharedSettings.isAvailable {
+                Text("Bản cài này chưa chia sẻ được cài đặt sang widget. Hãy chỉnh ở widget: Tùy chỉnh màn hình khóa → chạm widget → Đổi từ sau.")
+                    .font(.caption)
+                    .foregroundStyle(Color(red: 1.0, green: 0.85, blue: 0.55))
+            }
+        }
+        .padding(14)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+    }
+
     private var updateRow: some View {
         Button {
             Task { await update() }
@@ -90,7 +118,7 @@ struct ContentView: View {
     private var helpText: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Thêm widget: nhấn giữ màn hình khóa → Tùy chỉnh → Màn hình khóa → chạm ô dưới đồng hồ → chọn Từ Vựng.")
-            Text("Đổi nhịp thời gian: ở chế độ chỉnh sửa, chạm vào từng widget → Đổi từ sau. Đặt giống nhau cho cả 2 widget.")
+            Text("Chọn thời gian đổi từ ngay ở trên; cả 2 widget sẽ đổi theo.")
         }
         .font(.footnote)
         .foregroundStyle(.white.opacity(0.55))
@@ -99,6 +127,10 @@ struct ContentView: View {
 
     /// Đọc nhịp đổi từ người dùng đã chọn ở widget (nếu có)
     private func readInterval() async {
+        if let saved = SharedSettings.interval {
+            interval = saved
+            return
+        }
         let infos: [WidgetInfo] = await withCheckedContinuation { cont in
             WidgetCenter.shared.getCurrentConfigurations { result in
                 cont.resume(returning: (try? result.get()) ?? [])

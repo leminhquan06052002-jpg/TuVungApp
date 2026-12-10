@@ -17,14 +17,15 @@ struct VocabProvider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: VocabSettingsIntent, in context: Context) async -> VocabEntry {
-        VocabEntry(date: Date(), words: Vocab.load(), interval: configuration.interval.rawValue)
+        VocabEntry(date: Date(), words: Vocab.load(), interval: SharedSettings.interval ?? configuration.interval.rawValue)
     }
 
     // Tải bộ từ mới nhất rồi lên lịch sẵn các từ theo nhịp người dùng chọn.
     // Hai widget cùng nhịp luôn hiện cùng một từ vì cùng công thức chọn từ theo thời gian.
     func timeline(for configuration: VocabSettingsIntent, in context: Context) async -> Timeline<VocabEntry> {
         let words = await Vocab.refresh()
-        let minutes = configuration.interval.rawValue
+        // Ưu tiên cài đặt chọn trong app; nếu không có thì dùng cài đặt của widget
+        let minutes = SharedSettings.interval ?? configuration.interval.rawValue
         let step = Double(minutes * 60)
         let start = Date(timeIntervalSince1970: floor(Date().timeIntervalSince1970 / step) * step)
         let count = max(12, 120 / minutes)   // lịch đủ ít nhất ~2 giờ
