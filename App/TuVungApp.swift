@@ -30,7 +30,6 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     header
                     CurrentWordCard(word: current, interval: interval)
-                    intervalPicker
                     updateRow
                     Text("TẤT CẢ \(words.count) TỪ")
                         .font(.caption.weight(.semibold))
@@ -118,7 +117,7 @@ struct ContentView: View {
     private var helpText: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Thêm widget: nhấn giữ màn hình khóa → Tùy chỉnh → Màn hình khóa → chạm ô dưới đồng hồ → chọn Từ Vựng.")
-            Text("Chọn thời gian đổi từ ngay ở trên; cả 2 widget sẽ đổi theo.")
+            Text("Đổi thời gian: nhấn giữ màn hình khóa → Tùy chỉnh → chạm vào từng widget → Đổi từ sau. Đặt giống nhau cho cả 2 widget.")
         }
         .font(.footnote)
         .foregroundStyle(.white.opacity(0.55))
