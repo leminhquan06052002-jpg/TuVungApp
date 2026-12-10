@@ -2,7 +2,7 @@ import Foundation
 
 struct VocabWord: Codable, Hashable {
     let w: String    // từ tiếng Anh
-    let ipa: String  // phiên âm
+    let ipa: String  // phiên âm IPA giọng Mỹ (không cần dấu / /)
     let pos: String  // loại từ
     let vi: String   // nghĩa tiếng Việt
     let lv: String   // cấp độ A1–C2
@@ -33,18 +33,18 @@ enum Vocab {
 
     /// Danh sách dự phòng khi chưa tải được file
     static let builtIn: [VocabWord] = [
-        VocabWord(w: "bakery", ipa: "bấy-cơ-ri", pos: "danh từ", vi: "tiệm bánh", lv: "A1", ex: "I buy bread from the *bakery*."),
-        VocabWord(w: "umbrella", ipa: "âm-bre-lơ", pos: "danh từ", vi: "cái ô, cái dù", lv: "A1", ex: "Take an *umbrella*, it might rain."),
-        VocabWord(w: "neighbour", ipa: "nây-bơ", pos: "danh từ", vi: "hàng xóm", lv: "A1", ex: "My *neighbour* has a small dog."),
-        VocabWord(w: "borrow", ipa: "bo-râu", pos: "động từ", vi: "mượn", lv: "A2", ex: "Can I *borrow* your pen?"),
-        VocabWord(w: "crowded", ipa: "krao-địt", pos: "tính từ", vi: "đông đúc", lv: "A2", ex: "The market is *crowded* on Sundays."),
-        VocabWord(w: "recipe", ipa: "re-xơ-pi", pos: "danh từ", vi: "công thức nấu ăn", lv: "A2", ex: "This *recipe* needs two eggs."),
-        VocabWord(w: "delay", ipa: "đi-lây", pos: "danh từ", vi: "sự chậm trễ", lv: "B1", ex: "There was a long *delay* at the airport."),
-        VocabWord(w: "afford", ipa: "ơ-pho", pos: "động từ", vi: "đủ khả năng (chi trả)", lv: "B1", ex: "I can't *afford* a new phone yet."),
-        VocabWord(w: "habit", ipa: "ha-bít", pos: "danh từ", vi: "thói quen", lv: "B1", ex: "Reading before bed is a good *habit*."),
-        VocabWord(w: "convenient", ipa: "cơn-vi-ni-ần", pos: "tính từ", vi: "tiện lợi", lv: "B1", ex: "The shop is very *convenient* for me."),
-        VocabWord(w: "reluctant", ipa: "ri-lắc-tần", pos: "tính từ", vi: "miễn cưỡng", lv: "B2", ex: "He was *reluctant* to leave the party."),
-        VocabWord(w: "cozy", ipa: "câu-zi", pos: "tính từ", vi: "ấm cúng", lv: "B2", ex: "We found a *cozy* café near the lake.")
+        VocabWord(w: "bakery", ipa: "ˈbeɪkɚi", pos: "danh từ", vi: "tiệm bánh", lv: "A1", ex: "I buy bread from the *bakery*."),
+        VocabWord(w: "umbrella", ipa: "ʌmˈbrɛlə", pos: "danh từ", vi: "cái ô, cái dù", lv: "A1", ex: "Take an *umbrella*, it might rain."),
+        VocabWord(w: "neighbor", ipa: "ˈneɪbɚ", pos: "danh từ", vi: "hàng xóm", lv: "A1", ex: "My *neighbor* has a small dog."),
+        VocabWord(w: "borrow", ipa: "ˈbɑːroʊ", pos: "động từ", vi: "mượn", lv: "A2", ex: "Can I *borrow* your pen?"),
+        VocabWord(w: "crowded", ipa: "ˈkraʊdɪd", pos: "tính từ", vi: "đông đúc", lv: "A2", ex: "The market is *crowded* on Sundays."),
+        VocabWord(w: "recipe", ipa: "ˈrɛsəpi", pos: "danh từ", vi: "công thức nấu ăn", lv: "A2", ex: "This *recipe* needs two eggs."),
+        VocabWord(w: "delay", ipa: "dɪˈleɪ", pos: "danh từ", vi: "sự chậm trễ", lv: "B1", ex: "There was a long *delay* at the airport."),
+        VocabWord(w: "afford", ipa: "əˈfɔːrd", pos: "động từ", vi: "đủ khả năng (chi trả)", lv: "B1", ex: "I can't *afford* a new phone yet."),
+        VocabWord(w: "habit", ipa: "ˈhæbɪt", pos: "danh từ", vi: "thói quen", lv: "B1", ex: "Reading before bed is a good *habit*."),
+        VocabWord(w: "convenient", ipa: "kənˈviːniənt", pos: "tính từ", vi: "tiện lợi", lv: "B1", ex: "The shop is very *convenient* for me."),
+        VocabWord(w: "reluctant", ipa: "rɪˈlʌktənt", pos: "tính từ", vi: "miễn cưỡng", lv: "B2", ex: "He was *reluctant* to leave the party."),
+        VocabWord(w: "cozy", ipa: "ˈkoʊzi", pos: "tính từ", vi: "ấm cúng", lv: "B2", ex: "We found a *cozy* café near the lake.")
     ]
 
     private static var cacheURL: URL {

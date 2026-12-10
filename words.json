@@ -1,7 +1,7 @@
 [
   {
     "w": "bakery",
-    "ipa": "bấy-cơ-ri",
+    "ipa": "ˈbeɪkɚi",
     "pos": "danh từ",
     "vi": "tiệm bánh",
     "lv": "A1",
@@ -9,23 +9,23 @@
   },
   {
     "w": "umbrella",
-    "ipa": "âm-bre-lơ",
+    "ipa": "ʌmˈbrɛlə",
     "pos": "danh từ",
     "vi": "cái ô, cái dù",
     "lv": "A1",
     "ex": "Take an *umbrella*, it might rain."
   },
   {
-    "w": "neighbour",
-    "ipa": "nây-bơ",
+    "w": "neighbor",
+    "ipa": "ˈneɪbɚ",
     "pos": "danh từ",
     "vi": "hàng xóm",
     "lv": "A1",
-    "ex": "My *neighbour* has a small dog."
+    "ex": "My *neighbor* has a small dog."
   },
   {
     "w": "borrow",
-    "ipa": "bo-râu",
+    "ipa": "ˈbɑːroʊ",
     "pos": "động từ",
     "vi": "mượn",
     "lv": "A2",
@@ -33,7 +33,7 @@
   },
   {
     "w": "crowded",
-    "ipa": "krao-địt",
+    "ipa": "ˈkraʊdɪd",
     "pos": "tính từ",
     "vi": "đông đúc",
     "lv": "A2",
@@ -41,7 +41,7 @@
   },
   {
     "w": "recipe",
-    "ipa": "re-xơ-pi",
+    "ipa": "ˈrɛsəpi",
     "pos": "danh từ",
     "vi": "công thức nấu ăn",
     "lv": "A2",
@@ -49,7 +49,7 @@
   },
   {
     "w": "delay",
-    "ipa": "đi-lây",
+    "ipa": "dɪˈleɪ",
     "pos": "danh từ",
     "vi": "sự chậm trễ",
     "lv": "B1",
@@ -57,7 +57,7 @@
   },
   {
     "w": "afford",
-    "ipa": "ơ-pho",
+    "ipa": "əˈfɔːrd",
     "pos": "động từ",
     "vi": "đủ khả năng (chi trả)",
     "lv": "B1",
@@ -65,7 +65,7 @@
   },
   {
     "w": "habit",
-    "ipa": "ha-bít",
+    "ipa": "ˈhæbɪt",
     "pos": "danh từ",
     "vi": "thói quen",
     "lv": "B1",
@@ -73,7 +73,7 @@
   },
   {
     "w": "convenient",
-    "ipa": "cơn-vi-ni-ần",
+    "ipa": "kənˈviːniənt",
     "pos": "tính từ",
     "vi": "tiện lợi",
     "lv": "B1",
@@ -81,7 +81,7 @@
   },
   {
     "w": "reluctant",
-    "ipa": "ri-lắc-tần",
+    "ipa": "rɪˈlʌktənt",
     "pos": "tính từ",
     "vi": "miễn cưỡng",
     "lv": "B2",
@@ -89,7 +89,7 @@
   },
   {
     "w": "cozy",
-    "ipa": "câu-zi",
+    "ipa": "ˈkoʊzi",
     "pos": "tính từ",
     "vi": "ấm cúng",
     "lv": "B2",
