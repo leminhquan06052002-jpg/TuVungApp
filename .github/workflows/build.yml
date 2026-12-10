@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-15
@@ -34,3 +37,11 @@ jobs:
         with:
           name: TuVung-ipa
           path: TuVung.ipa
+
+      - name: Dang file len link tai co dinh
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest TuVung.ipa --title "Ban moi nhat" --notes "Build tu dong tu commit ${GITHUB_SHA::7}"
