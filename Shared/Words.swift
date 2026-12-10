@@ -27,7 +27,7 @@ struct VocabWord: Codable, Hashable {
 
 enum Vocab {
     /// Nhịp đổi từ mặc định (phút); người dùng chỉnh trong cài đặt widget
-    static let defaultInterval = 5
+    static let defaultInterval = 1
 
     /// Bộ từ đã mã hóa trên GitHub (bản gốc nằm trong repo riêng tư tuvungapp-words).
     static let remoteURL = URL(string: "https://raw.githubusercontent.com/leminhquan06052002-jpg/tuvungapp/main/words.enc")!

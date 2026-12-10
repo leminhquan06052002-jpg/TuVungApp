@@ -21,7 +21,7 @@ struct VocabSettingsIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "Cài đặt Từ Vựng"
     static var description = IntentDescription("Chọn bao lâu thì đổi sang từ mới. Đặt giống nhau cho cả 2 widget để chúng luôn cùng một từ.")
 
-    @Parameter(title: "Đổi từ sau", default: .m5)
+    @Parameter(title: "Đổi từ sau", default: .m1)
     var interval: ChangeInterval
 }
 
