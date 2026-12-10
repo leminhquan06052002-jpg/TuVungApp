@@ -99,7 +99,11 @@ struct ContentView: View {
 
     /// Đọc nhịp đổi từ người dùng đã chọn ở widget (nếu có)
     private func readInterval() async {
-        guard let infos = try? await WidgetCenter.shared.currentConfigurations() else { return }
+        let infos: [WidgetInfo] = await withCheckedContinuation { cont in
+            WidgetCenter.shared.getCurrentConfigurations { result in
+                cont.resume(returning: (try? result.get()) ?? [])
+            }
+        }
         if let cfg = infos.compactMap({ $0.widgetConfigurationIntent(of: VocabSettingsIntent.self) }).first {
             interval = cfg.interval.rawValue
         }
