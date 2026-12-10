@@ -26,8 +26,8 @@ struct VocabWord: Codable, Hashable {
 }
 
 enum Vocab {
-    /// Bao nhiêu phút đổi một từ
-    static let intervalMinutes = 1
+    /// Nhịp đổi từ mặc định (phút); người dùng chỉnh trong cài đặt widget
+    static let defaultInterval = 5
 
     /// Bộ từ đã mã hóa trên GitHub (bản gốc nằm trong repo riêng tư tuvungapp-words).
     static let remoteURL = URL(string: "https://raw.githubusercontent.com/leminhquan06052002-jpg/tuvungapp/main/words.enc")!
@@ -85,24 +85,21 @@ enum Vocab {
         return load()
     }
 
-    static func slot(for date: Date) -> Int {
-        Int(date.timeIntervalSince1970) / (intervalMinutes * 60)
+    static func slot(for date: Date, interval: Int) -> Int {
+        Int(date.timeIntervalSince1970) / (max(interval, 1) * 60)
     }
 
     private static func gcd(_ a: Int, _ b: Int) -> Int { b == 0 ? a : gcd(b, a % b) }
 
     /// Xáo trộn cố định theo thời gian: hai widget cùng một phút luôn ra cùng một từ
-    static func word(for date: Date, in words: [VocabWord]) -> VocabWord {
+    static func word(for date: Date, in words: [VocabWord], interval: Int) -> VocabWord {
         if words.isEmpty { return builtIn[0] }
         let n = words.count
         var a = 7919
         while gcd(a, n) != 1 { a += 2 }
-        let idx = (slot(for: date) * a + 17) % n
+        let idx = (slot(for: date, interval: interval) * a + 17) % n
         return words[idx]
     }
-
-    /// Số vạch tiến độ sáng (1–5)
-    static func filled(for date: Date) -> Int { slot(for: date) % 5 + 1 }
 
     /// Câu ví dụ, phần trong *...* in đậm
     static func exampleText(_ ex: String) -> AttributedString {

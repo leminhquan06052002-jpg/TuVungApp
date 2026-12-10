@@ -4,35 +4,34 @@ import SwiftUI
 struct VocabEntry: TimelineEntry {
     let date: Date
     let word: VocabWord
-    let filled: Int
 
-    init(date: Date, words: [VocabWord]) {
+    init(date: Date, words: [VocabWord], interval: Int) {
         self.date = date
-        self.word = Vocab.word(for: date, in: words)
-        self.filled = Vocab.filled(for: date)
+        self.word = Vocab.word(for: date, in: words, interval: interval)
     }
 }
 
-struct VocabProvider: TimelineProvider {
-    func placeholder(in context: Context) -> VocabEntry { VocabEntry(date: Date(), words: Vocab.load()) }
-
-    func getSnapshot(in context: Context, completion: @escaping (VocabEntry) -> Void) {
-        completion(VocabEntry(date: Date(), words: Vocab.load()))
+struct VocabProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> VocabEntry {
+        VocabEntry(date: Date(), words: Vocab.load(), interval: Vocab.defaultInterval)
     }
 
-    // Mỗi lần làm mới (khoảng 1 giờ/lần, hoặc khi bấm "Làm mới" trong app):
-    // tải danh sách từ mới nhất rồi lên lịch 60 từ, mỗi từ hiện `intervalMinutes` phút.
-    // Cả hai widget dùng cùng lịch nên luôn đổi cùng một lúc.
-    func getTimeline(in context: Context, completion: @escaping (Timeline<VocabEntry>) -> Void) {
-        Task {
-            let words = await Vocab.refresh()
-            let step = Double(Vocab.intervalMinutes * 60)
-            let start = Date(timeIntervalSince1970: floor(Date().timeIntervalSince1970 / step) * step)
-            let entries = (0..<60).map {
-                VocabEntry(date: start.addingTimeInterval(Double($0) * step), words: words)
-            }
-            completion(Timeline(entries: entries, policy: .atEnd))
+    func snapshot(for configuration: VocabSettingsIntent, in context: Context) async -> VocabEntry {
+        VocabEntry(date: Date(), words: Vocab.load(), interval: configuration.interval.rawValue)
+    }
+
+    // Tải bộ từ mới nhất rồi lên lịch sẵn các từ theo nhịp người dùng chọn.
+    // Hai widget cùng nhịp luôn hiện cùng một từ vì cùng công thức chọn từ theo thời gian.
+    func timeline(for configuration: VocabSettingsIntent, in context: Context) async -> Timeline<VocabEntry> {
+        let words = await Vocab.refresh()
+        let minutes = configuration.interval.rawValue
+        let step = Double(minutes * 60)
+        let start = Date(timeIntervalSince1970: floor(Date().timeIntervalSince1970 / step) * step)
+        let count = max(12, 120 / minutes)   // lịch đủ ít nhất ~2 giờ
+        let entries = (0..<count).map {
+            VocabEntry(date: start.addingTimeInterval(Double($0) * step), words: words, interval: minutes)
         }
+        return Timeline(entries: entries, policy: .atEnd)
     }
 }
 
@@ -50,6 +49,7 @@ struct CardView: View {
                 HStack(alignment: .top, spacing: 7) {
                     RoundedRectangle(cornerRadius: 1.5)
                         .frame(width: 3)
+                        .padding(.vertical, 2)
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(alignment: .center) {
                             Text(entry.word.w)
@@ -57,14 +57,16 @@ struct CardView: View {
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.6)
                             Spacer(minLength: 4)
-                            Text(entry.word.lv)
-                                .font(.system(size: 10, weight: .bold))
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 1)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 4)
-                                        .fill(Color.white.opacity(0.25))
-                                )
+                            if !entry.word.lv.isEmpty {
+                                Text(entry.word.lv)
+                                    .font(.system(size: 10, weight: .bold))
+                                    .padding(.horizontal, 5)
+                                    .padding(.vertical, 1)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 4)
+                                            .fill(Color.white.opacity(0.25))
+                                    )
+                            }
                         }
                         Text("/\(entry.word.ipa)/ · \(entry.word.pos)")
                             .font(.system(size: 11))
@@ -75,14 +77,6 @@ struct CardView: View {
                             .font(.system(size: 15, weight: .semibold))
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
-                        HStack(spacing: 3) {
-                            ForEach(0..<5, id: \.self) { i in
-                                Capsule()
-                                    .frame(height: 3)
-                                    .opacity(i < entry.filled ? 1 : 0.3)
-                            }
-                        }
-                        .padding(.top, 3)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -124,7 +118,7 @@ struct ExampleView: View {
 struct CardWidget: Widget {
     let kind = "TuVungCard"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: VocabProvider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: VocabSettingsIntent.self, provider: VocabProvider()) { entry in
             CardView(entry: entry)
         }
         .configurationDisplayName("Thẻ từ")
@@ -136,7 +130,7 @@ struct CardWidget: Widget {
 struct ExampleWidget: Widget {
     let kind = "TuVungExample"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: VocabProvider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: VocabSettingsIntent.self, provider: VocabProvider()) { entry in
             ExampleView(entry: entry)
         }
         .configurationDisplayName("Câu ví dụ")
