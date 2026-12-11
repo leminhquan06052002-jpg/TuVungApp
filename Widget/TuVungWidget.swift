@@ -54,7 +54,7 @@ struct CardView: View {
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(alignment: .center) {
                             Text(entry.word.w)
-                                .font(.system(size: 17, weight: .bold))
+                                .font(.system(size: 16, weight: .bold))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.6)
                             Spacer(minLength: 4)
@@ -69,15 +69,15 @@ struct CardView: View {
                                     )
                             }
                         }
-                        Text("/\(entry.word.ipa)/ · \(entry.word.pos)")
+                        Text("/\(entry.word.ipa)/ · \(Vocab.shortPOS(entry.word.pos))")
                             .font(.system(size: 11))
                             .opacity(0.75)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                         Text(entry.word.vi)
-                            .font(.system(size: 15, weight: .semibold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                            .font(.system(size: 14, weight: .semibold))
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.75)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

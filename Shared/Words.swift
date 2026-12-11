@@ -101,6 +101,14 @@ enum Vocab {
         return words[idx]
     }
 
+    /// Loại từ viết tắt cho widget: "tính từ, danh từ" -> "adj, n"
+    static func shortPOS(_ pos: String) -> String {
+        let map = ["danh từ": "n", "động từ": "v", "tính từ": "adj", "trạng từ": "adv",
+                   "giới từ": "prep", "liên từ": "conj", "đại từ": "pron", "thán từ": "excl",
+                   "hạn định từ": "det", "số từ": "num", "động từ khuyết thiếu": "modal v"]
+        return pos.components(separatedBy: ", ").map { map[$0] ?? $0 }.joined(separator: ", ")
+    }
+
     /// Câu ví dụ, phần trong *...* in đậm
     static func exampleText(_ ex: String) -> AttributedString {
         let md = ex.replacingOccurrences(of: "*", with: "**")
