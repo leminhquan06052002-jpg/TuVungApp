@@ -117,7 +117,7 @@ struct ContentView: View {
     private var helpText: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Thêm widget: nhấn giữ màn hình khóa → Tùy chỉnh → Màn hình khóa → chạm ô dưới đồng hồ → chọn Từ Vựng.")
-            Text("Đổi thời gian: nhấn giữ màn hình khóa → Tùy chỉnh → chạm vào từng widget → Đổi từ sau. Đặt giống nhau cho cả 2 widget.")
+            Text("Đổi thời gian: nhấn giữ màn hình khóa → Tùy chỉnh → chạm vào Thẻ từ → Đổi từ sau. Thẻ ví dụ tự đi theo.")
         }
         .font(.footnote)
         .foregroundStyle(.white.opacity(0.55))

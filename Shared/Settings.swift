@@ -19,7 +19,7 @@ enum ChangeInterval: Int, AppEnum {
 /// Cài đặt hiện ra khi chạm vào widget ở chế độ chỉnh sửa màn hình khóa
 struct VocabSettingsIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "Cài đặt Từ Vựng"
-    static var description = IntentDescription("Chọn bao lâu thì đổi sang từ mới. Đặt giống nhau cho cả 2 widget để chúng luôn cùng một từ.")
+    static var description = IntentDescription("Chọn bao lâu thì đổi sang từ mới. Thẻ ví dụ tự đi theo.")
 
     @Parameter(title: "Đổi từ sau", default: .m1)
     var interval: ChangeInterval

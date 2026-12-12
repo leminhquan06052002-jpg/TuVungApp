@@ -11,6 +11,32 @@ struct VocabEntry: TimelineEntry {
     }
 }
 
+/// Lịch từ dùng chung cho cả 2 widget: cùng bộ từ, cùng nhịp => luôn cùng một từ
+func buildTimeline(minutes: Int) async -> Timeline<VocabEntry> {
+    let words = await Vocab.refresh()
+    let step = Double(minutes * 60)
+    let start = Date(timeIntervalSince1970: floor(Date().timeIntervalSince1970 / step) * step)
+    let count = max(12, 120 / minutes)   // lịch đủ ít nhất ~2 giờ
+    let entries = (0..<count).map {
+        VocabEntry(date: start.addingTimeInterval(Double($0) * step), words: words, interval: minutes)
+    }
+    return Timeline(entries: entries, policy: .atEnd)
+}
+
+/// Nhịp đổi từ đang cài trên thẻ từ (thẻ ví dụ đi theo nhịp này)
+func cardInterval() async -> Int {
+    if let v = SharedSettings.interval { return v }
+    let infos: [WidgetInfo] = await withCheckedContinuation { cont in
+        WidgetCenter.shared.getCurrentConfigurations { result in
+            cont.resume(returning: (try? result.get()) ?? [])
+        }
+    }
+    let card = infos.first { $0.kind == "TuVungCard" }
+    return card?.widgetConfigurationIntent(of: VocabSettingsIntent.self)?.interval.rawValue
+        ?? Vocab.defaultInterval
+}
+
+/// Thẻ từ: có cài đặt "Đổi từ sau"
 struct VocabProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> VocabEntry {
         VocabEntry(date: Date(), words: Vocab.load(), interval: Vocab.defaultInterval)
@@ -20,19 +46,29 @@ struct VocabProvider: AppIntentTimelineProvider {
         VocabEntry(date: Date(), words: Vocab.load(), interval: SharedSettings.interval ?? configuration.interval.rawValue)
     }
 
-    // Tải bộ từ mới nhất rồi lên lịch sẵn các từ theo nhịp người dùng chọn.
-    // Hai widget cùng nhịp luôn hiện cùng một từ vì cùng công thức chọn từ theo thời gian.
     func timeline(for configuration: VocabSettingsIntent, in context: Context) async -> Timeline<VocabEntry> {
-        let words = await Vocab.refresh()
-        // Ưu tiên cài đặt chọn trong app; nếu không có thì dùng cài đặt của widget
         let minutes = SharedSettings.interval ?? configuration.interval.rawValue
-        let step = Double(minutes * 60)
-        let start = Date(timeIntervalSince1970: floor(Date().timeIntervalSince1970 / step) * step)
-        let count = max(12, 120 / minutes)   // lịch đủ ít nhất ~2 giờ
-        let entries = (0..<count).map {
-            VocabEntry(date: start.addingTimeInterval(Double($0) * step), words: words, interval: minutes)
+        // Báo thẻ ví dụ làm mới theo nhịp mới của thẻ từ
+        WidgetCenter.shared.reloadTimelines(ofKind: "TuVungExample")
+        return await buildTimeline(minutes: minutes)
+    }
+}
+
+/// Thẻ ví dụ: không có cài đặt riêng, luôn theo nhịp của thẻ từ
+struct ExampleProvider: TimelineProvider {
+    func placeholder(in context: Context) -> VocabEntry {
+        VocabEntry(date: Date(), words: Vocab.load(), interval: Vocab.defaultInterval)
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (VocabEntry) -> Void) {
+        completion(VocabEntry(date: Date(), words: Vocab.load(), interval: Vocab.defaultInterval))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<VocabEntry>) -> Void) {
+        Task {
+            let minutes = await cardInterval()
+            completion(await buildTimeline(minutes: minutes))
         }
-        return Timeline(entries: entries, policy: .atEnd)
     }
 }
 
@@ -119,11 +155,11 @@ struct CardWidget: Widget {
 struct ExampleWidget: Widget {
     let kind = "TuVungExample"
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: kind, intent: VocabSettingsIntent.self, provider: VocabProvider()) { entry in
+        StaticConfiguration(kind: kind, provider: ExampleProvider()) { entry in
             ExampleView(entry: entry)
         }
         .configurationDisplayName("Câu ví dụ")
-        .description("Câu ví dụ cho từ đang học.")
+        .description("Câu ví dụ cho từ đang hiện trên Thẻ từ. Thời gian đổi từ chỉnh ở Thẻ từ.")
         .supportedFamilies([.accessoryRectangular])
     }
 }
